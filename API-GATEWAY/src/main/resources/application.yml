@@ -1,0 +1,30 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: API-GATEWAY
+
+  cloud:
+    gateway:
+      routes:
+        - id: POSTMICRO    # Update to match the registered service name
+          uri: lb://POSTMICRO
+          predicates:
+            - Path=/api/m1/posts/** # it will call this url ** means any url under this will be called
+
+        - id: COMENTMICRO    # Update to match the registered service name
+          uri: lb://COMENTMICRO
+          predicates:
+            - Path=/api/m1/comments/** # THIS IS THE URL TO WHICH IT CONNECTS
+
+eureka:
+  instance:
+    prefer-ip-address: true
+  client:
+    fetch-registry: true
+    register-with-eureka: true  # true because this is client and it will interact with server
+    service-url:
+      defaultZone: http://localhost:8762/eureka
+
+

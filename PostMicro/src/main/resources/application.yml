@@ -1,0 +1,57 @@
+spring:
+  application:
+    name: POSTMICRO  # Update to match the registered service name
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/micro_post_db
+    username: root
+    password: test
+    driver-class-name: com.mysql.cj.jdbc.Driver  # Ensure the correct driver is used
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect  # Correct indentation
+
+server:
+  port: 8081
+
+eureka:
+  instance:
+    prefer-ip-address: true
+  client:
+    fetch-registry: true
+    register-with-eureka: true  # This is correct as the service should register with Eureka
+    service-url:
+      defaultZone: http://localhost:8762/eureka  # Correct indentation and key name
+
+
+management:
+  health:
+    circuitbreakers:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+  endpoint:
+    health:
+      show-details: always
+
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      commentBreaker:
+        registerHealthIndicator: true  # CHECKS HEALTH OF ALL MICROSERVICES ALL OVER THE APP..it will give status of even the db
+        eventConsumerBufferSize: 10   #TOTAL HOW MANY CALLS WE CAN MAKE..
+        failureRateThreshold: 50  #If more than 50% of the calls in the sliding window fail, the circuit breaker will transition from CLOSED to OPEN.
+        minimumNumberOfCalls: 5   # circuit breaker will not calculate the failure rate until at least 5 calls
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 6s #transition of Open State to HalfOpen State is 6s...
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowSize: 5  # ACTUATOR WILL HOLD THE DATA OF RECENT 10 REQUESTS, this parameter responsible for bufferedCALLS
+        slidingWindowType: COUNT_BASED
